@@ -1,0 +1,57 @@
+import os
+import shutil
+
+class OrganizadorCarpetas:
+    def __init__(self, ruta_objetivo):
+        self.ruta = ruta_objetivo
+        # Definir las extensiones y sus carpetas destino
+        self.extensiones = {
+            'Documentos': ['.docx', '.txt', '.doc', '.xlsx', '.pptx'],
+            'PDFs': ['.pdf'],
+            'Imagenes': ['.jpg', '.jpeg', '.png', '.gif', '.svg'],
+            'Videos': ['.mp4', '.mkv', '.avi', '.mov'],
+            'Instaladores_y_Zips': ['.exe', '.msi', '.zip', '.rar', '.tar.gz']
+        }
+
+    def organizar(self):
+        if not os.path.exists(self.ruta):
+            print("❌ La ruta especificada no existe.")
+            return
+
+        print(f"📁 Iniciando limpieza en: {self.ruta}\n")
+        archivos_movidos = 0
+
+        # Escanear los archivos de la carpeta
+        for archivo in os.listdir(self.ruta):
+            ruta_archivo = os.path.join(self.ruta, archivo)
+            
+            # Saltar carpetas, solo procesamos archivos
+            if os.path.isdir(ruta_archivo):
+                continue
+                
+            # Extraer la extensión del archivo (ej: '.pdf')
+            _, ext = os.path.splitext(archivo.lower())
+            
+            # Buscar a qué categoría pertenece el archivo
+            for categoria, lista_ext in self.extensiones.items():
+                if ext in list_ext:
+                    # Crear la carpeta de la categoría si no existe
+                    carpeta_destino = os.path.join(self.ruta, categoria)
+                    if not os.path.exists(carpeta_destino):
+                        os.makedirs(carpeta_destino)
+                    
+                    # Mover el archivo
+                    shutil.move(ruta_archivo, os.path.join(carpeta_destino, archivo))
+                    print(f"🚚 Movido: {archivo} -> {categoria}/")
+                    archivos_movidos += 1
+                    break
+        
+        print(f"\n✨ ¡Organización terminada! Se movieron {archivos_movidos} archivos.")
+
+if __name__ == "__main__":
+    print("🧹 ORGANIZADOR AUTOMÁTICO DE ARCHIVOS 🧹")
+    # Puedes probar poniendo '.' para organizar la misma carpeta donde ejecutes el script
+    ruta_usuario = input("Introduce la ruta absoluta de la carpeta que quieres limpiar (o '.' para la actual): ")
+    
+    limpiador = OrganizadorCarpetas(ruta_usuario)
+    limpiador.organizar()
